@@ -1,0 +1,10 @@
+name = "meu-financeiro-cron"
+main = "index.js"
+compatibility_date = "2026-08-16"
+# Preencha com o Account ID da sua conta Cloudflare (dash.cloudflare.com →
+# barra lateral direita, "Account ID").
+account_id = "SEU_ACCOUNT_ID_AQUI"
+
+# a cada 2 h (UTC). Rodar mais que isso é inofensivo (dedup evita duplicar).
+[triggers]
+crons = ["0 */2 * * *"]

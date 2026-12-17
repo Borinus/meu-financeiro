@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0d10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finanças">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Finanças</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <h1>Finanças</h1>
+    <div class="perfil-seg" id="perfil-seg" role="group" aria-label="De quem é a tela">
+      <button type="button" data-perfil="eu" aria-pressed="true">Eu</button>
+      <button type="button" data-perfil="ela" aria-pressed="false">Ela</button>
+    </div>
+    <button id="sync-topo" class="sync-topo" type="button"></button>
+    <span id="demo-badge" class="badge" hidden>demo</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="view-resumo" class="view">
+    <div class="monthbar">
+      <button id="mes-prev" class="icon-btn" aria-label="Mês anterior">‹</button>
+      <div class="mes-titulo"><h2 id="mes-label">—</h2><span id="mes-periodo"></span></div>
+      <button id="mes-next" class="icon-btn" aria-label="Próximo mês">›</button>
+    </div>
+
+    <section class="hero">
+      <div class="hero-label">Resultado do mês</div>
+      <div class="hero-val" id="kpi-resultado">—</div>
+      <div class="hero-sub" id="kpi-media-ano"></div>
+      <div class="hero-sub" id="kpi-delta" hidden></div>
+    </section>
+
+    <div class="strip">
+      <div class="stat">
+        <span class="stat-lbl">Gastos</span>
+        <span class="stat-val neg" id="kpi-gastos">—</span>
+        <span id="kpi-autotransf" hidden></span>
+      </div>
+      <div class="stat">
+        <span class="stat-lbl">Renda</span>
+        <span class="stat-val pos" id="kpi-renda">—</span>
+      </div>
+      <div class="stat">
+        <span class="stat-lbl">Saldo do ano</span>
+        <span class="stat-val" id="kpi-saldo-ano">—</span>
+        <span id="kpi-saldo-ano-obs" hidden></span>
+      </div>
+    </div>
+
+    <div class="notes">
+      <span id="kpi-rdb" hidden></span>
+      <span id="kpi-emprestimo" hidden></span>
+      <span id="kpi-interna" hidden></span>
+    </div>
+
+    <button class="chip-alert" id="tile-revisar" type="button" hidden>
+      <span id="kpi-sem-cat">0</span> sem categoria — revisar
+    </button>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Progresso no ciclo</h2>
+        <span class="muted-s" id="prog-sub"></span>
+      </div>
+      <div id="chart-progresso" class="chart"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Meta × real</h2>
+        <span class="muted-s" id="cats-sub"></span>
+      </div>
+      <div id="chart-cats" class="chart"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Transações</h2>
+        <span class="muted-s" id="tx-count"></span>
+        <label class="field">
+          <select id="tx-filtro-cat" class="cat-sel" aria-label="Filtrar por categoria"></select>
+        </label>
+      </div>
+      <div class="tbl-wrap">
+        <table id="tbl-tx">
+          <thead><tr>
+            <th><button class="th-sort" data-campo="data" type="button">Data<span class="arrow">▾</span></button></th>
+            <th>Quem / descrição</th>
+            <th>Categoria</th>
+            <th class="num"><button class="th-sort" data-campo="valor" type="button">Valor<span class="arrow">▾</span></button></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <section id="view-meta" class="view" hidden>
+    <section class="hero hero-goal">
+      <div class="hero-label">Guardar por mês (tudo que sobra)</div>
+      <div class="hero-val" id="meta-guardado">—</div>
+      <div class="hero-sub" id="meta-falta"></div>
+    </section>
+
+    <div class="strip">
+      <div class="stat">
+        <span class="stat-lbl">Renda</span>
+        <span class="stat-val pos" id="meta-renda">—</span>
+      </div>
+      <div class="stat">
+        <span class="stat-lbl">Caixinhas</span>
+        <span class="stat-val" id="meta-caixinhas">—</span>
+      </div>
+      <div class="stat">
+        <span class="stat-lbl">Sobra</span>
+        <span class="stat-val" id="meta-sobra">—</span>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Caixinhas do mês</h2>
+        <button class="pill" id="btn-nova-caixinha" type="button">+ Nova</button>
+      </div>
+      <div id="meta-caixinhas-lista"></div>
+    </section>
+  </section>
+
+  <section id="view-cortar" class="view" hidden>
+    <section class="hero ct-hero">
+      <div class="hero-label">Você guardou de verdade</div>
+      <div class="hero-val" id="ct-veredito">—</div>
+      <div class="hero-sub" id="ct-veredito-sub"></div>
+      <div class="ct-vbarra" id="ct-veredito-barra"><i></i></div>
+      <div class="ct-gap" id="ct-gap"></div>
+      <div class="ct-meses" id="ct-meses"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>De onde vem a diferença</h2></div>
+      <div class="ct-resumo" id="ct-desvios-resumo"></div>
+      <div id="ct-desvios"></div>
+      <button class="pill pill-wide ct-ajustar" id="btn-ct-ajustar" type="button" hidden>Subir metas curtas pro real</button>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2 id="ct-lazer-titulo">Dentro do Lazer</h2></div>
+      <div id="ct-lazer"></div>
+      <div class="ct-lg-head"><span></span><span>jun–ago</span><span>set–nov</span></div>
+      <div id="ct-lazer-grupos"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Comer fora</h2></div>
+      <div class="ct-resumo" id="ct-fora-sub"></div>
+      <div class="ct-fora" id="ct-fora"></div>
+      <div id="ct-fora-lugares"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Quando você gasta</h2></div>
+      <div class="ct-resumo" id="ct-semana-sub"></div>
+      <div class="ct-semana" id="ct-semana"></div>
+    </section>
+
+    <section class="card ct-plano-card">
+      <div class="card-head"><h2>Plano</h2></div>
+      <div id="ct-plano"></div>
+      <div class="ct-plano-fim">
+        <div class="ct-plano-total pos" id="ct-plano-total">—</div>
+        <div class="ct-resumo" id="ct-plano-novo"></div>
+        <div class="ct-resumo" id="ct-plano-10"></div>
+      </div>
+    </section>
+  </section>
+
+  <section id="view-fds" class="view" hidden>
+    <section class="hero">
+      <div class="hero-label" id="fds-label">Pode gastar com Lazer este mês</div>
+      <div class="hero-val" id="fds-valor">—</div>
+      <div class="fds-barra" id="fds-barra"><i></i></div>
+      <div class="hero-sub" id="fds-sub"></div>
+    </section>
+
+    <div class="strip">
+      <div class="stat">
+        <span class="stat-lbl">Lazer do mês</span>
+        <span class="stat-val" id="fds-pote">—</span>
+      </div>
+      <div class="stat">
+        <span class="stat-lbl">Já usado</span>
+        <span class="stat-val" id="fds-usado">—</span>
+      </div>
+      <div class="stat">
+        <span class="stat-lbl">Dias até fechar</span>
+        <span class="stat-val" id="fds-restam">—</span>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card-head"><h2>Gastos do mês</h2></div>
+      <div id="fds-lista"></div>
+    </section>
+
+    <div id="fds-mes"></div>
+
+  </section>
+
+  <section id="view-simular" class="view" hidden>
+    <section class="hero">
+      <div class="hero-label">Morando junto, você guarda por mês</div>
+      <div class="hero-val" id="sim-poupa">—</div>
+      <div class="hero-sub" id="sim-vs"></div>
+      <div class="hero-sub" id="sim-meta"></div>
+      <label class="sim-toggle"><input type="checkbox" id="sim-ativo"> No plano a partir de <b id="sim-inicio-txt"></b></label>
+    </section>
+
+    <div class="strip">
+      <div class="stat">
+        <span class="stat-lbl">Hoje</span>
+        <span class="stat-val" id="sim-hoje">—</span>
+      </div>
+      <div class="stat">
+        <span class="stat-lbl">Junto</span>
+        <span class="stat-val" id="sim-junto">—</span>
+      </div>
+      <div class="stat">
+        <span class="stat-lbl">Dez/27</span>
+        <span class="stat-val" id="sim-ano">—</span>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card-head"><h2>Divisão</h2><span class="sim-pct" id="sim-pct-txt">63 / 37</span></div>
+      <div class="sim-presets" id="sim-presets">
+        <button type="button" data-p="50">50/50</button>
+        <button type="button" id="sim-preset-meio" data-p="63">63/37</button>
+        <button type="button" id="sim-preset-justo" data-p="76">76/24</button>
+      </div>
+      <input type="range" id="sim-pct" min="40" max="90" step="1" value="63" aria-label="Sua parte nas contas da casa (%)">
+      <div class="sim-quem">
+        <div><span class="stat-lbl">Você paga</span><b id="sim-voce">—</b><small id="sim-voce-pct"></small></div>
+        <div><span class="stat-lbl">Ela paga</span><b id="sim-ela">—</b><small id="sim-ela-pct"></small></div>
+      </div>
+      <p class="sim-veredito" id="sim-veredito"></p>
+      <label class="sim-row sim-row-renda"><span class="sim-nome">Renda dela</span><input class="sim-inp" type="number" inputmode="decimal" id="sim-renda-ela" min="0" step="100"></label>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Contas da casa</h2><span class="stat-val" id="sim-casa">—</span></div>
+      <div id="sim-linhas"></div>
+      <details class="meta-detalhe sim-fontes-box">
+        <summary>De onde vêm os valores</summary>
+        <ul class="sim-fontes" id="sim-fontes"></ul>
+      </details>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Pra entrar (uma vez)</h2><span class="stat-val" id="sim-entrada-total">—</span></div>
+      <div id="sim-entrada"></div>
+      <button class="link-btn" id="sim-reset" type="button">Voltar ao padrão</button>
+    </section>
+  </section>
+
+  <section id="view-evolucao" class="view" hidden>
+    <section class="hero">
+      <div class="hero-label">R$ 1 milhão de hoje · realista</div>
+      <div class="hero-val pos" id="mi-titulo">—</div>
+      <div class="hero-sub" id="mi-sub"></div>
+    </section>
+
+    <section class="card mi-card" id="mi-card">
+      <div class="card-head"><h2>Cenários</h2></div>
+      <div id="mi-cenarios"></div>
+    </section>
+
+    <section class="card" id="mi-card-marcos">
+      <div class="card-head"><h2>Próximos marcos</h2></div>
+      <div id="mi-marcos"></div>
+    </section>
+
+    <section class="card" id="mi-card-regras">
+      <div class="card-head"><h2>O que fazer</h2></div>
+      <div id="mi-regras"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Seguindo as caixinhas</h2><span class="legenda"><i></i>no dia <i class="lg-meta"></i>R$ de hoje</span></div>
+      <div class="proj-resumo"><span class="evo-num" id="proj-total">—</span><span class="hero-sub" id="proj-sub"></span><span class="hero-sub" id="proj-meta"></span></div>
+      <div id="proj-chart" class="chart"></div>
+      <div id="proj-lista"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Tenho hoje</h2><span class="stat-val" id="patri-total">—</span></div>
+      <div id="patri-lista"></div>
+      <button class="link-btn" id="btn-patri-novo" type="button">+ Adicionar</button>
+    </section>
+
+    <div id="evo-real">
+    <section class="hero" style="margin-top:18px">
+      <div class="hero-label">Até agora (real)</div>
+      <div class="hero-val" id="evo-total">—</div>
+      <div class="hero-sub" id="evo-sub"></div>
+    </section>
+
+    <section class="card">
+      <div class="seg" id="evo-periodo" role="group" aria-label="Período">
+        <button type="button" data-p="6" aria-pressed="true">6m</button>
+        <button type="button" data-p="12">12m</button>
+        <button type="button" data-p="0">Tudo</button>
+      </div>
+      <div id="chart-evo" class="chart"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Mês a mês</h2></div>
+      <div id="evo-lista"></div>
+    </section>
+    </div>
+  </section>
+
+  <section id="view-importar" class="view" hidden>
+    <section class="card">
+      <div class="card-head"><h2>Importar</h2></div>
+      <div class="dropzone" id="dropzone">
+        <p><strong>Arraste o CSV aqui</strong></p>
+        <p><button class="pill" id="btn-arquivo" type="button">Escolher arquivo</button></p>
+        <input type="file" id="input-arquivo" accept=".csv,text/csv" hidden>
+        <p class="muted-s">Extrato ou fatura do Nubank</p>
+      </div>
+      <div class="import-result" id="import-result"></div>
+    </section>
+  </section>
+
+  <section id="view-revisar" class="view" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2>Revisar</h2>
+        <div class="rev-ordenacao">
+          <button class="th-sort rev-sort" data-campo="valor" type="button">Valor<span class="arrow">▾</span></button>
+          <button class="th-sort rev-sort" data-campo="data" type="button">Data<span class="arrow">▾</span></button>
+        </div>
+      </div>
+      <div id="rev-lista"></div>
+    </section>
+  </section>
+
+  <section id="view-regras" class="view" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2>Categorias</h2>
+        <button class="pill" id="btn-nova-categoria" type="button">+ Nova</button>
+      </div>
+      <div id="lista-categorias"></div>
+    </section>
+    <section class="card">
+      <div class="card-head">
+        <h2>Regras</h2>
+        <button class="pill" id="btn-nova-regra" type="button">+ Nova</button>
+      </div>
+      <div class="tbl-wrap">
+        <table id="tbl-regras">
+          <thead><tr><th>Quando contiver</th><th>Categoria</th><th>Origem</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Regras padrão</h2></div>
+      <div class="tbl-wrap">
+        <table id="tbl-regras-padrao">
+          <thead><tr><th>Quando contiver</th><th>Categoria</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <section id="view-backup" class="view" hidden>
+    <section class="card">
+      <div class="card-head"><h2>Sincronizar</h2></div>
+
+      <div id="sync-deslogado">
+        <div id="sync-passo-email">
+          <label class="field-block">E-mail
+            <input type="email" id="sync-email" autocomplete="email">
+          </label>
+          <button class="pill pill-wide" id="btn-pedir-codigo" type="button">Mandar código</button>
+        </div>
+        <div id="sync-passo-codigo" hidden>
+          <label class="field-block">Código
+            <input type="text" inputmode="numeric" maxlength="6" id="sync-codigo">
+          </label>
+          <button class="pill pill-wide" id="btn-confirmar-codigo" type="button">Entrar</button>
+        </div>
+        <p class="aviso" id="sync-erro" hidden></p>
+      </div>
+
+      <div id="sync-logado" hidden>
+        <p class="muted-s" id="sync-status">—</p>
+        <button class="pill pill-wide" id="btn-sincronizar-agora" type="button">Sincronizar agora</button>
+        <button class="link-btn" id="btn-sync-sair" type="button">Sair deste aparelho</button>
+      </div>
+    </section>
+
+    <section class="card" id="notif-card">
+      <div class="card-head"><h2>Notificações</h2><span class="stat-val" id="notif-estado">—</span></div>
+      <button class="pill pill-wide" id="btn-notif-ativar" type="button">Ativar notificações</button>
+      <button class="pill pill-wide" id="btn-notif-teste" type="button" hidden>Mandar teste</button>
+      <p class="aviso" id="notif-erro" hidden></p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Backup</h2></div>
+      <p class="muted-s" id="backup-info"></p>
+    </section>
+  </section>
+
+</main>
+
+<nav class="bottomnav" role="tablist" aria-label="Seções">
+  <button class="tab" role="tab" data-view="resumo" aria-selected="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>
+    Início
+  </button>
+  <button class="tab" role="tab" data-view="meta" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M14 3.2A9 9 0 0 1 20.8 10H14z"/></svg>
+    Meta
+  </button>
+  <button class="tab" role="tab" data-view="fds" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 10h1.5a2 2 0 0 1 0 4H16"/><path d="M8 3v2M11 3v2"/></svg>
+    Lazer
+  </button>
+  <button class="tab" role="tab" data-view="evolucao" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-5 3 3 4-6"/></svg>
+    Evolução
+  </button>
+  <button class="tab" role="tab" data-view="simular" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>
+    Simular
+  </button>
+  <button class="tab" role="tab" data-view="backup" aria-selected="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v6M12 9l3-3M12 9 9 6"/><path d="M5 13a7 7 0 1 0 14 0"/></svg>
+    Login
+  </button>
+</nav>
+
+<div id="tooltip" role="status"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

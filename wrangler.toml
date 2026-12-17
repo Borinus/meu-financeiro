@@ -1,0 +1,11 @@
+name = "meu-financeiro"
+pages_build_output_dir = "APP"
+compatibility_date = "2026-08-16"
+
+# Depois de criar o banco D1 (veja README.md), rode:
+#   npx wrangler d1 create meu-financeiro-db
+# e cole o database_id que ele devolver aqui embaixo.
+[[d1_databases]]
+binding = "DB"
+database_name = "meu-financeiro-db"
+database_id = "COLE_AQUI_O_ID_DO_SEU_BANCO_D1"
